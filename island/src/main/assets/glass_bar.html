@@ -1,0 +1,68 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+  html,body{margin:0;padding:0;height:100%;background:transparent;overflow:hidden;}
+  liquid-glass{display:block;width:100%;height:100%;}
+</style></head>
+<body>
+<liquid-glass id="lg" mode="single-bottom-tabs"></liquid-glass>
+<script src="liquid_glass.js"></script>
+<script>
+  var el = document.getElementById('lg');
+  var last = -1;
+  var HOME_ICON = "M4 11 L12 4 L20 11 V20 H14 V15 H10 V20 H4 Z";
+  var GEAR_ICON = "M19.14 12.94c.04-.3.06-.61.06-.94 0-.33-.02-.64-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.3-.06.61-.06.94s.02.64.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z";
+  function transparentCanvas() {
+    try {
+      var sr = el.shadowRoot;
+      if (!sr) return;
+      var st = document.createElement('style');
+      st.textContent = ':host{background:transparent !important}canvas{background:transparent !important}';
+      sr.appendChild(st);
+    } catch (e) {}
+  }
+  function applyTabs() {
+    try {
+      if (el.setTabs) {
+        el.setTabs([[
+          { label: "主页", icon: HOME_ICON, viewport: 24 },
+          { label: "设置", icon: GEAR_ICON, viewport: 24 }
+        ]]);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  el.addEventListener('lg-statechange', function (e) {
+    var t = e.detail && e.detail.selectedTab;
+    if (typeof t === 'number' && t !== last) {
+      last = t;
+      try { if (window.Android && Android.tab) Android.tab(t === 0 ? 'home' : 'settings'); } catch (err) {}
+    }
+  });
+  window.__setBackdrop = function (url) {
+    try { if (url) el.setAttribute('wallpaper', url); } catch (e) {}
+  };
+  window.__transparentBg = function () {
+    try {
+      if (el._renderer) {
+        el._renderer.transparentBg = true;
+        el._renderer.gooseBG(null);
+        el._renderer.gooseReqRender();
+      }
+    } catch (e) {}
+  };
+  function ready(){ try{ if(window.Android&&Android.ready) Android.ready(); }catch(e){} }
+  function boot(){
+    transparentCanvas();
+    __transparentBg();
+    setTimeout(__transparentBg, 300);
+    setTimeout(__transparentBg, 900);
+    if (!applyTabs()) { setTimeout(applyTabs, 250); }
+    setTimeout(ready, 350);
+  }
+  window.addEventListener('load', boot);
+  setTimeout(boot, 800);
+</script>
+</body></html>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AFIGE灵动岛</string>
+    <string name="acc_desc">检测「超级小爱」界面是否出现，出现时在灵动岛显示 Siri 玻璃光晕。</string>
+</resources>

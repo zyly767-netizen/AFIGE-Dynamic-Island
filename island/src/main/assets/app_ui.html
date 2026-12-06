@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>AFIGE灵动岛</title>
+<style>
+  :root{
+    --bg:#F6F8F5; --card:#FFFFFF; --line:#E6EBE5;
+    --ink:#1D2A22; --sub:#7C8A81; --accent:#2F6B4F; --soft:#E3F0E8;
+    --radius:22px;
+  }
+  body.dark{
+    --bg:#0B120E; --card:#131C16; --line:rgba(255,255,255,.12);
+    --ink:#EAF3EC; --sub:#93A79A; --accent:#7FD1A6; --soft:#1B2A21;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;font-weight:700}
+  .page{padding:22px 16px 180px}
+  .topbar{display:flex;align-items:center;justify-content:center;padding:6px 0 14px}
+  .topbar h1{margin:0;font-size:22px;font-weight:900;color:var(--ink)}
+
+  .seg{display:flex;gap:10px;margin:0 2px 20px}
+  .seg button{flex:1;border:0;border-radius:999px;padding:14px 8px;font-size:14.5px;font-weight:800;
+    background:var(--card);color:var(--accent);border:1px solid var(--line)}
+  .seg button.primary{background:var(--accent);color:#fff;border-color:transparent}
+
+  .group-title{font-size:13px;letter-spacing:.5px;color:var(--sub);margin:18px 8px 8px}
+  .list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .row{display:flex;align-items:center;gap:12px;padding:15px 16px}
+  .row+.row{border-top:1px solid var(--line)}
+  .ico{width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 auto}
+  .txt{flex:1;min-width:0}
+  .txt b{display:block;font-size:15px;font-weight:800;color:var(--ink)}
+  .txt span{display:block;font-size:11.5px;font-weight:600;color:var(--sub);margin-top:3px;line-height:1.45}
+
+  .sw{width:50px;height:29px;border-radius:999px;background:var(--line);position:relative;flex:0 0 auto;
+    transition:background .2s}
+  .sw.on{background:var(--accent)}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;
+    background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:left .2s}
+  .sw.on::after{left:24px}
+
+  .slider{width:100%;margin:6px 0 0}
+  .link{color:var(--accent);font-size:14px;font-weight:700;padding:12px 0 0;display:block}
+
+  /* 底部玻璃胶囊：由 liquid_glass 库渲染 */
+  #bar{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));
+    height:74px;z-index:50;border-radius:999px;overflow:hidden;
+    display:flex;align-items:center;justify-content:space-around;padding:0 8px;
+    background:rgba(255,255,255,.10);
+    -webkit-backdrop-filter:blur(24px) saturate(160%);
+    backdrop-filter:blur(24px) saturate(160%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 10px 30px rgba(0,0,0,.18)}
+  body.dark #bar{background:rgba(255,255,255,.06);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.45)}
+  #bar .tab{display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:11.5px;font-weight:800;color:var(--sub);padding:10px 26px;border-radius:999px;
+    transition:background .22s,color .22s}
+  #bar .tab .ic{font-size:19px;line-height:1}
+  #bar .tab.on{color:var(--accent);background:rgba(255,255,255,.42)}
+  body.dark #bar .tab.on{background:rgba(255,255,255,.12)}
+  body.dark #bar{background:rgba(20,30,24,.55);border-color:rgba(255,255,255,.14);
+    box-shadow:0 18px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.10)}
+  #bar .tab{display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:11px;font-weight:800;color:var(--sub);padding:8px 18px;border-radius:999px;
+    transition:all .22s}
+  #bar .tab .ic{font-size:18px;line-height:1}
+  #bar .tab.on{color:var(--accent);background:var(--soft)}
+</style>
+</head>
+<body>
+<div class="page" id="homePage">
+  <div class="topbar"><h1>灵动岛</h1></div>
+
+  <div class="seg">
+    <button id="runBtn" class="primary">● 已开启</button>
+    <button id="testBtn">⇪ 测试通知</button>
+  </div>
+
+  <div class="group-title">权限</div>
+  <div class="list">
+    <div class="row" onclick="Native.action('overlay')">
+      <div class="ico">◉</div>
+      <div class="txt"><b>悬浮窗权限</b><span id="overlayState">检查中…</span></div>
+      <div style="color:var(--sub)">›</div>
+    </div>
+    <div class="row" onclick="Native.action('notif')">
+      <div class="ico">🔔</div>
+      <div class="txt"><b>通知使用权</b><span id="notifState">检查中…</span></div>
+      <div style="color:var(--sub)">›</div>
+    </div>
+  </div>
+
+  <div class="group-title">功能</div>
+  <div class="list">
+    <div class="row">
+      <div class="ico">🔔</div>
+      <div class="txt"><b>通知上岛</b><span>点展开，再点直达原页面</span></div>
+      <div class="sw" data-key="allApps"></div>
+    </div>
+    <div class="row">
+      <div class="ico">🎵</div>
+      <div class="txt"><b>音乐岛</b><span>歌名 · 封面 · 歌词</span></div>
+      <div class="sw" data-key="musicIsland"></div>
+    </div>
+    <div class="row">
+      <div class="ico">🔊</div>
+      <div class="txt"><b>音量岛</b><span>按音量键时显示 0.9 秒</span></div>
+      <div class="sw" data-key="volumeIsland"></div>
+    </div>
+    <div class="row">
+      <div class="ico">🔋</div>
+      <div class="txt"><b>省电模式岛</b><span>开启省电时提示 2 秒</span></div>
+      <div class="sw" data-key="powerSaveIsland"></div>
+    </div>
+    <div class="row">
+      <div class="ico">📍</div>
+      <div class="txt"><b>位置固定</b><span>开启后无法拖动岛</span></div>
+      <div class="sw" data-key="lockPos"></div>
+    </div>
+  </div>
+
+  <div class="group-title">外观</div>
+  <div class="list">
+    <div class="row">
+      <div class="ico">🫧</div>
+      <div class="txt"><b>液态玻璃岛</b><span>上半浅黑、下半微透</span></div>
+      <div class="sw" data-key="islandGlass"></div>
+    </div>
+    <div class="row">
+      <div class="ico">✨</div>
+      <div class="txt"><b>Apple智能效果</b><span>彩光围绕屏幕边框</span></div>
+      <div class="sw" data-key="siriAuto"></div>
+    </div>
+    <div class="row">
+      <div class="ico">🌙</div>
+      <div class="txt"><b>深色模式</b><span>关闭为浅色</span></div>
+      <div class="sw" data-key="darkUi"></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="settingsPage" style="display:none">
+  <div class="topbar"><h1>设置</h1></div>
+
+  <div class="group-title">外观</div>
+  <div class="list">
+    <div class="row">
+      <div class="ico">🌗</div>
+      <div class="txt"><b>深色模式</b><span>关闭为浅色主题</span></div>
+      <div class="sw" data-key="darkUi"></div>
+    </div>
+    <div class="row">
+      <div class="ico">🎛️</div>
+      <div class="txt"><b>界面风格</b><span>新版纸感清单 / 旧版科技风</span></div>
+      <div class="sw" data-key="uiStyleOld"></div>
+    </div>
+  </div>
+
+  <div class="group-title">关于</div>
+  <div class="list">
+    <div class="row" onclick="Native.action('site')">
+      <div class="ico">🌐</div>
+      <div class="txt"><b>官网</b><span>afigeldd.netlify.app</span></div>
+      <div style="color:var(--sub)">›</div>
+    </div>
+    <div class="row" onclick="Native.action('qq')">
+      <div class="ico">💬</div>
+      <div class="txt"><b>QQ群号</b><span>1132600154（点击复制）</span></div>
+      <div style="color:var(--sub)">›</div>
+    </div>
+    <div class="row" onclick="Native.action('afdian')">
+      <div class="ico">💚</div>
+      <div class="txt"><b>爱发电</b><span>部分高级功能</span></div>
+      <div style="color:var(--sub)">›</div>
+    </div>
+    <div class="row">
+      <div class="ico">ℹ️</div>
+      <div class="txt"><b>版本</b><span id="verText">—</span></div>
+    </div>
+  </div>
+
+  <div class="group-title"> </div>
+  <div style="text-align:center;color:var(--sub);font-size:12px;padding:8px 0 20px">AFIGE灵动岛 · 自由玲耶制作</div>
+</div>
+
+<div id="bar">
+  <div class="tab on" data-tab="home"><span class="ic">🏠</span><span class="lb">主页</span></div>
+  <div class="tab" data-tab="settings"><span class="ic">⚙️</span><span class="lb">设置</span></div>
+</div>
+
+<script src="liquid_glass.js"></script>
+<script>
+  var state = {};
+
+  var HOME_ICON = "M4 11 L12 4 L20 11 V20 H14 V15 H10 V20 H4 Z";
+  var GEAR_ICON = "M19.14 12.94c.04-.3.06-.61.06-.94 0-.33-.02-.64-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.3-.06.61-.06.94s.02.64.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z";
+
+  function transparentCanvas(el) {
+    try {
+      var sr = el.shadowRoot;
+      if (!sr) return;
+      var st = document.createElement('style');
+      st.textContent = ':host{background:transparent !important}canvas{background:transparent !important}';
+      sr.appendChild(st);
+    } catch (e) {}
+  }
+
+  /** 只给折射边缘用的渐变壁纸（中心透明，透出真实页面） */
+  function wall(colorTop, colorBottom) {
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="96">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + colorTop + '"/>' +
+      '<stop offset="1" stop-color="' + colorBottom + '"/>' +
+      '</linearGradient></defs><rect width="420" height="96" fill="url(#g)"/></svg>');
+  }
+  var WALL_CLEAR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+  var WALL_LIGHT = WALL_CLEAR;
+  var WALL_DARK = WALL_CLEAR;
+
+  var GRADIENT_WALL = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="96">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>' +
+    '<stop offset="1" stop-color="#ffffff" stop-opacity=".18"/>' +
+    '</linearGradient></defs><rect width="420" height="96" fill="url(#g)"/></svg>');
+
+  function el(q){ return document.querySelector(q); }
+
+  function applyWall() {}
+
+  function renderSwitches() {
+    document.querySelectorAll('.sw').forEach(function (sw) {
+      var key = sw.getAttribute('data-key');
+      var on = !!state[key];
+      sw.classList.toggle('on', on);
+      sw.onclick = function () {
+        var next = !sw.classList.contains('on');
+        sw.classList.toggle('on', next);
+        state[key] = next;
+        try { Native.setBool(key, next); } catch (e) {}
+      };
+    });
+  }
+
+  function renderRun() {
+    var on = !!state.running;
+    var b = el('#runBtn');
+    b.textContent = on ? '● 已开启' : '○ 未开启';
+    b.classList.toggle('primary', on);
+    b.onclick = function () {
+      try { Native.action(on ? 'stop' : 'start'); } catch (e) {}
+    };
+    el('#testBtn').onclick = function () {
+      try { Native.action('test'); } catch (e) {}
+    };
+  }
+
+  function applyState(json) {
+    try { state = JSON.parse(json); } catch (e) { state = {}; }
+    document.body.classList.toggle('dark', !!state.darkUi);
+    applyWall();
+    renderRun();
+    renderSwitches();
+    if (state.overlay) el('#overlayState').textContent = state.overlay;
+    if (state.notif) el('#notifState').textContent = state.notif;
+  }
+
+  // 原生会调用 window.__applyState(json)
+  window.__applyState = function (json) {
+    applyState(json);
+    initBar();
+  };
+
+  var barInit = false;
+  function initBar() {
+    if (barInit) return;
+    barInit = true;
+    document.querySelectorAll('#bar .tab').forEach(function (t) {
+      t.onclick = function () {
+        var which = t.getAttribute('data-tab');
+        window.__showPage(which);
+      };
+    });
+  }
+
+  window.__showPage = function (which) {
+    var home = document.getElementById('homePage');
+    var set = document.getElementById('settingsPage');
+    if (!home || !set) return;
+    if (which === 'settings') {
+      home.style.display = 'none';
+      set.style.display = 'block';
+    } else {
+      set.style.display = 'none';
+      home.style.display = 'block';
+    }
+    // 不反向调用 setSelectedTab：会导致状态来回跳、切不回去
+    window.scrollTo(0, 0);
+  };
+
+  window.__tab = function (index) {
+    try { Native.tab(index === 0 ? 'home' : 'settings'); } catch (e) {}
+  };
+
+  window.addEventListener('load', function () {
+    if (location.search.indexOf('glass=1') >= 0) {
+      var b = document.getElementById('bar');
+      if (b) b.style.display = 'none';
+      var p = document.querySelector('.page');
+      if (p) p.style.paddingBottom = '26px';
+    }
+    initBar();
+    try { Native.ready(); } catch (e) {}
+  });
+</script>
+</body>
+</html>

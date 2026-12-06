@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+  html,body{margin:0;padding:0;height:100%;background:transparent;overflow:hidden;}
+  liquid-glass{display:block;width:100%;height:100%;}
+</style></head>
+<body>
+<liquid-glass id="lg" mode="single-toggle"></liquid-glass>
+<script src="liquid_glass.js"></script>
+<script>
+  var el = document.getElementById('lg');
+  var last = null;
+  function initOn() {
+    var m = /on=([01])/.exec(location.hash || '');
+    return m ? m[1] === '1' : false;
+  }
+  function apply(on) {
+    try { el.setState({ toggleOn: !!on }); } catch (e) {}
+  }
+  window.setOn = function (on) {
+    last = !!on;
+    apply(on);
+  };
+  el.addEventListener('lg-statechange', function (e) {
+    var on = !!(e.detail && e.detail.toggleOn);
+    if (on !== last) {
+      last = on;
+      try { if (window.Android && Android.changed) Android.changed(on); } catch (err) {}
+    }
+  });
+  function boot() {
+    last = initOn();
+    apply(last);
+    try { if (window.Android && Android.ready) Android.ready(); } catch (e) {}
+  }
+  window.addEventListener('load', function(){ setTimeout(boot, 200); });
+  setTimeout(boot, 800);
+</script>
+</body></html>
